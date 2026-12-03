@@ -95,7 +95,7 @@ class GeminiPredictor:
         except json.JSONDecodeError as exc:
             raise ValueError("Gemini returned invalid JSON") from exc
         if not isinstance(payload, dict) or not isinstance(payload.get("findings"), list):
-            raise ValueError("Gemini response must contain a findings array")
+            raise TypeError("Gemini response must contain a findings array")
 
         normalized: list[dict[str, Any]] = []
         seen: set[str] = set()
