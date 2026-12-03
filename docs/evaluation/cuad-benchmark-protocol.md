@@ -1,0 +1,70 @@
+# CUAD Benchmark Protocol v0.1
+
+## Purpose
+
+Use CUAD v1 to measure extraction behavior on its annotated contract-review tasks. CUAD is a technical benchmark, not a representative sample of SME demand or contract types.
+
+## Source and input
+
+- Preferred starting file: `CUAD_v1/master_clauses.csv`
+- Alternative format for span-level experiments: `CUAD_v1/CUAD_v1.json`
+- Official source: https://huggingface.co/datasets/theatticusproject/cuad
+- Keep the downloaded archive and raw contracts outside this Git repository.
+- Do not publish raw contract text, extracted clause text, or source PDFs in this repository.
+
+## First-pass dataset audit
+
+Run:
+
+```bash
+python scripts/inspect_cuad.py /path/to/master_clauses.csv
+python scripts/inspect_cuad.py /path/to/CUAD_v1.json
+```
+
+Record aggregate results only. For each category, review:
+- distinct contracts with a usable answer;
+- positive Yes labels for binary categories;
+- total clause-context items;
+- span counts and mean answer length in JSON mode;
+- missing, redacted, malformed, or ambiguous annotations.
+
+The CSV's paired `Category` and `Category-Answer` columns are the normalized master view. The JSON view is paragraph-oriented and can contain multiple QA instances for the same contract/category. Do not treat QA-instance counts as contract prevalence.
+
+## Split policy
+
+- Split by contract, never by paragraph, page, or clause.
+- Keep every paragraph and annotation from one contract in exactly one split.
+- Use a fixed, documented seed and persist the contract-title manifest locally.
+- If an official CUAD split is used, verify its provenance and document it. Do not silently substitute a third-party split.
+- No prompt tuning, threshold selection, or model selection on the final test set.
+
+## Evaluation design
+
+For each selected category, report:
+- contract-level precision, recall, and F1 for presence/absence;
+- span-level exact match and token-overlap F1 where applicable;
+- field-level accuracy for normalized dates, names, jurisdictions, and values;
+- evidence accuracy: whether cited evidence actually supports the extracted value;
+- schema validity and abstention/review rate;
+- false-positive rate on contracts with no annotated answer.
+
+Report macro averages across categories as well as per-category values. Include confidence intervals where feasible; with only 510 contracts, avoid over-interpreting small differences.
+
+## Operational measurements
+
+On a fixed hardware/model configuration, record:
+- latency per contract and per page;
+- input/output tokens or equivalent provider usage;
+- estimated cost per contract;
+- OCR failure rate and extraction failure rate;
+- percentage routed to human review.
+
+Do not claim production-grade OCR performance from CUAD alone: its annotations are not an independent scanned-document OCR benchmark.
+
+## Category selection gate
+
+The eight-category MVP shortlist remains provisional until the audit is complete. Select categories using both:
+1. SME workflow value and risk reduction;
+2. sufficient annotation coverage and usable evidence in CUAD.
+
+A high dataset frequency is not proof of SME demand. A commercially important but sparse category may need a separate manually curated evaluation set rather than being dropped automatically.
