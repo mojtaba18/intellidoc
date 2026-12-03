@@ -6,7 +6,7 @@ def test_empty_text_returns_no_chunks():
 
 
 def test_chunks_preserve_exact_source_slices():
-    source = ("Alpha paragraph.\\n" * 900) + "Final clause."
+    source = ("Alpha paragraph.\n" * 900) + "Final clause."
     chunks = chunk_text(source, max_chars=500, overlap_chars=80)
 
     assert chunks
