@@ -58,7 +58,7 @@ def test_found_evidence_offsets_are_mapped_to_original_context():
     evidence = result["governing_law"]["evidence"]
     assert evidence["start_char"] == 4
     assert evidence["end_char"] == 29
-    assert chunk["text"][4:30] == evidence["quote"]
+    assert chunk["text"][4:29] == evidence["quote"]
 
 
 def test_invalid_evidence_quote_is_rejected():
