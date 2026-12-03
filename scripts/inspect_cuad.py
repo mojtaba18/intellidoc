@@ -1,8 +1,9 @@
 """Inspect CUAD v1 JSON or master clauses CSV without printing contract text.
 
-CSV mode reports contract-level answer coverage for every category. JSON mode
-reports contract-level answer coverage and span statistics. Raw CUAD files must
-stay outside Git; this script emits aggregate counts only.
+CSV mode reports contract-level answer coverage, binary label counts, and
+clause-context span counts for every answer category. JSON mode reports
+contract-level answer coverage and answer-span statistics. Raw CUAD files
+must stay outside Git; this script emits aggregate counts only.
 """
 from __future__ import annotations
 
@@ -15,19 +16,26 @@ from pathlib import Path
 from typing import Any
 
 
+EMPTY_VALUES = {"", "[]", "none", "nan", "null"}
+YES_VALUES = {"yes", "true"}
+NO_VALUES = {"no", "false"}
+
+
 def nonempty(value: str | None) -> bool:
-    return value is not None and value.strip() not in {"", "[]", "None", "nan"}
+    return value is not None and value.strip().casefold() not in EMPTY_VALUES
 
 
 def parse_list_count(value: str) -> int:
     """Count list-like clause contexts without evaluating arbitrary code."""
+    if not nonempty(value):
+        return 0
     try:
         parsed = ast.literal_eval(value)
     except (ValueError, SyntaxError):
-        return 1 if nonempty(value) else 0
+        return 1
     if isinstance(parsed, list):
-        return len([item for item in parsed if nonempty(str(item))])
-    return 1 if nonempty(str(parsed)) else 0
+        return sum(1 for item in parsed if nonempty(str(item)))
+    return 1
 
 
 def inspect_csv(path: Path) -> None:
@@ -36,37 +44,55 @@ def inspect_csv(path: Path) -> None:
         if not reader.fieldnames:
             raise ValueError("CSV is empty or has no header.")
         rows = list(reader)
+        fieldnames = reader.fieldnames
 
-    answer_columns = [name for name in reader.fieldnames if name.endswith("-Answer")]
+    answer_columns = [name for name in fieldnames if name.endswith("-Answer")]
     if not answer_columns:
         raise ValueError("No '*-Answer' columns found; expected the CUAD master clauses CSV.")
 
     print("Format: CUAD master clauses CSV")
     print(f"Contracts: {len(rows)}")
-    print(f"Columns: {len(reader.fieldnames)}")
+    print(f"Columns: {len(fieldnames)}")
+    print(f"Answer categories in this file: {len(answer_columns)}")
     print()
-    print("Category | Answered contracts | Positive/usable contracts | Clause-context items")
+    print(
+        "Category | Answer type | Answered contracts | Positive contracts | "
+        "Negative contracts | Other labels | Clause-context spans"
+    )
+
     for answer_col in answer_columns:
         category = answer_col.removesuffix("-Answer").strip()
         context_col = next(
-            (name for name in reader.fieldnames if name.strip().casefold() == category.casefold()),
+            (name for name in fieldnames if name.strip().casefold() == category.casefold()),
             None,
         )
-        answered = 0
-        positives = 0
-        context_items = 0
-        for row in rows:
-            answer = (row.get(answer_col) or "").strip()
-            if nonempty(answer):
-                answered += 1
-                normalized = answer.strip().casefold()
-                # Binary CUAD labels use Yes/No; entity/date/value fields are
-                # treated as present when a normalized answer is supplied.
-                if normalized == "yes" or normalized not in {"no", "false"}:
-                    positives += 1
-            if context_col:
-                context_items += parse_list_count(row.get(context_col) or "")
-        print(f"{category} | {answered} | {positives} | {context_items}")
+        values = [(row.get(answer_col) or "").strip() for row in rows]
+        present_values = [value.casefold() for value in values if nonempty(value)]
+        is_binary = bool(present_values) and all(
+            value in YES_VALUES | NO_VALUES for value in present_values
+        )
+
+        answered = sum(1 for value in values if nonempty(value))
+        if is_binary:
+            positive = sum(1 for value in values if value.casefold() in YES_VALUES)
+            negative = sum(1 for value in values if value.casefold() in NO_VALUES)
+            other = 0
+            answer_type = "Yes/No"
+        else:
+            positive = answered
+            negative = 0
+            other = 0
+            answer_type = "Text/value"
+
+        spans = (
+            sum(parse_list_count(row.get(context_col) or "") for row in rows)
+            if context_col
+            else 0
+        )
+        print(
+            f"{category} | {answer_type} | {answered} | {positive} | "
+            f"{negative} | {other} | {spans}"
+        )
 
 
 def inspect_squad_json(path: Path) -> None:
@@ -81,7 +107,6 @@ def inspect_squad_json(path: Path) -> None:
     answer_chars: Counter[str] = Counter()
 
     for article in data:
-        title = str(article.get("title") or "UNKNOWN_CONTRACT")
         contract_has_answer: set[str] = set()
         for paragraph in article.get("paragraphs", []):
             for qa in paragraph.get("qas", []):
@@ -99,7 +124,7 @@ def inspect_squad_json(path: Path) -> None:
     print(f"Contracts/articles: {len(data)}")
     print(f"Distinct category questions: {len(qa_instances)}")
     print()
-    print("Category | QA instances | Positive contracts | Answer spans | Mean answer chars")
+    print("Category | QA instances | Contracts with answers | Answer spans | Mean answer chars")
     for label in sorted(qa_instances):
         spans = answer_spans[label]
         mean_chars = answer_chars[label] / spans if spans else 0
@@ -121,7 +146,7 @@ def main() -> None:
     elif suffix == ".csv":
         inspect_csv(args.path)
     else:
-        parser.error("Supported input formats are .json and .csv")
+        parser.error("Supported input formats are .csv and .json")
 
 
 if __name__ == "__main__":
