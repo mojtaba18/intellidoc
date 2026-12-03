@@ -7,7 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 from statistics import median
+import sys
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from intellidoc.chunking import chunk_text
 
