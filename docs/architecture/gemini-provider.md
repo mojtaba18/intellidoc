@@ -52,6 +52,9 @@ checking model access, request limits, output quality, and usage in AI Studio.
 
 - The runner defaults to one contract and does not touch the official Test split.
 - The API key is read from the environment; it is not written to output files.
+- Interactions are created with `store=False` to request stateless processing.
+- If an evidence quote appears more than once in a chunk, the adapter abstains
+  rather than guessing which occurrence supports the finding.
 - Contract text is sent to Google's Gemini API. Do not send confidential client
   contracts without an appropriate client-approved data-processing arrangement.
 - Model output is treated as untrusted. Invalid JSON, missing categories,
