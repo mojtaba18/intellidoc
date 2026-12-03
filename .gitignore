@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local datasets and customer documents (never commit)
+data/
+datasets/
+*.pdf
+*.docx
+*.xlsx
+*.xls
+*.csv
+*.jsonl
+
+# Local runtime
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
