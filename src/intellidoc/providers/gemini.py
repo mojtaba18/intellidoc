@@ -117,19 +117,30 @@ class GeminiPredictor:
 
             finding: dict[str, Any] = {"category": category, "status": status}
             if status == "found":
-                if not value.strip() or not quote:
+                invalid_value = (
+                    not value.strip()
+                    or (
+                        CATEGORY_TYPES[category] == "binary"
+                        and value.strip().casefold() != "present"
+                    )
+                    or (
+                        CATEGORY_TYPES[category] == "text"
+                        and not value.strip()
+                    )
+                )
+                start = text.find(quote) if quote else -1
+                if invalid_value or start < 0:
                     finding.update(status="uncertain", value=None)
                 else:
-                    start = text.find(quote)
-                    if start < 0:
-                        finding.update(status="uncertain", value=None)
-                    else:
-                        finding.update(
-                            value="present" if CATEGORY_TYPES[category] == "binary" else value.strip(),
-                            evidence_quote=quote,
-                            evidence_start_char=start,
-                            evidence_end_char=start + len(quote),
-                        )
+                    normalized_value = (
+                        "present" if CATEGORY_TYPES[category] == "binary" else value.strip()
+                    )
+                    finding.update(
+                        value=normalized_value,
+                        evidence_quote=quote,
+                        evidence_start_char=start,
+                        evidence_end_char=start + len(quote),
+                    )
             else:
                 finding["value"] = None
             normalized.append(finding)
