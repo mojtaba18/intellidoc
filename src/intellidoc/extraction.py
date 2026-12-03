@@ -6,7 +6,6 @@ per chunk, and this module validates evidence and combines predictions safely.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from typing import Any
 
 from intellidoc.categories import CATEGORY_TYPES
