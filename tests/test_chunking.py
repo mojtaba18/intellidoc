@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 from intellidoc.chunking import chunk_text
 
 
@@ -21,7 +23,7 @@ def test_chunks_cover_source_without_gaps():
 
     assert chunks[0].start_char == 0
     assert chunks[-1].end_char == len(source)
-    for previous, current in zip(chunks, chunks[1:]):
+    for previous, current in pairwise(chunks):
         assert current.start_char <= previous.end_char
         assert current.start_char > previous.start_char
 
