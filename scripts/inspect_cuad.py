@@ -7,8 +7,8 @@ must stay outside Git; this script emits aggregate counts only.
 """
 from __future__ import annotations
 
-import argparse
 import ast
+import argparse
 import csv
 import json
 from collections import Counter
@@ -99,7 +99,7 @@ def inspect_squad_json(path: Path) -> None:
     payload: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     data = payload.get("data")
     if not isinstance(data, list):
-        raise ValueError("Expected a SQuAD-style JSON object with a top-level 'data' list.")
+        raise TypeError("Expected a SQuAD-style JSON object with a top-level 'data' list.")
 
     qa_instances: Counter[str] = Counter()
     positive_contracts: Counter[str] = Counter()
