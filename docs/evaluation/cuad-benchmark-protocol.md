@@ -1,4 +1,4 @@
-# CUAD Benchmark Protocol v0.1
+# CUAD Benchmark Protocol v0.2
 
 ## Purpose
 
@@ -70,7 +70,17 @@ The script creates one record per contract and selected category (eight records 
 - `datasets/processed/benchmark/test.jsonl`
 - `datasets/processed/benchmark/summary.json`
 
-Each answer span retains its text, paragraph context, paragraph index, and source offset. Binary categories are labelled `present` or `absent` only when QA annotations exist. Text/value categories with no extracted answer are marked `no_value_annotated`, not treated as a negative clause label. Missing QA coverage is marked `unannotated`.
+Each answer span retains its text, paragraph context, paragraph index, and source offset. Labels describe CUAD annotations, not independently verified legal truth:
+
+| Label | Meaning |
+|---|---|
+| `present` | One or more answer spans are annotated in CUAD for a binary category |
+| `no_answer_annotated` | A binary-category QA exists but has no answer span; this does not prove the clause is absent |
+| `value_found` | One or more value answer spans are annotated in CUAD |
+| `no_value_annotated` | A text/value QA exists but has no answer span; this does not prove the value is absent |
+| `unannotated` | No matching QA instance was found |
+
+Do not relabel `no_answer_annotated` as `absent` unless the complete contract has been independently reviewed and the absence has been verified. A CUAD `is_impossible=true` flag is annotation metadata, not independent proof of legal absence.
 
 The script also checks duplicate contract titles, answer-offset validity, record counts, and contract overlap. Review its diagnostics before using these records as evaluation ground truth. The script does not resolve annotation errors or establish legal correctness.
 
@@ -84,13 +94,15 @@ The script also checks duplicate contract titles, answer-offset validity, record
 
 ## Evaluation design
 
-For each selected category, report:
-- contract-level precision, recall, and F1 for presence/absence;
+For CUAD-only evaluation, report annotation-detection performance rather than claiming verified legal clause presence/absence:
+- contract-level precision, recall, and F1 against CUAD's annotated-answer labels;
 - span-level exact match and token-overlap F1 where applicable;
 - field-level accuracy for normalized dates, names, jurisdictions, and values;
 - evidence accuracy: whether cited evidence actually supports the extracted value;
 - schema validity and abstention/review rate;
-- false-positive rate on contracts with no annotated answer.
+- false-positive rate on contracts with no answer annotated by CUAD.
+
+Do not describe these no-answer records as confirmed clause-absent negatives. For a true clause-presence/absence metric, create a separately human-reviewed gold set in which reviewers inspect the complete contract and record verified presence, verified absence, or uncertain. Report that evaluation separately from CUAD.
 
 Report macro averages across categories as well as per-category values. Include confidence intervals where feasible; with only 510 contracts, avoid over-interpreting small differences.
 
@@ -118,13 +130,13 @@ A high dataset frequency is not proof of SME demand. A commercially important bu
 Before training a baseline, inspect representative answered and no-answer examples from the training split:
 
 ```powershell
-python scripts/audit_cuad_annotations.py
+python scripts/audit_cuad_annotations.py --per-label 2
 ```
 
-The script samples two contracts per category/label (seed 42) and writes local excerpts to `datasets/processed/benchmark/annotation_audit.txt`. It reports the number of category QA instances per contract, whether `is_impossible` is set, answer text, and nearby paragraph context. It defaults to the training split so the official test set is not used for exploratory inspection. To inspect validation examples separately:
+The script samples contracts per category/label and writes local excerpts to `datasets/processed/benchmark/annotation_audit.txt`. It reports category QA instances, `is_impossible`, answer text, and paragraph context. It defaults to the training split so the official test set is not used for exploratory inspection. To inspect validation examples separately:
 
 ```powershell
 python scripts/audit_cuad_annotations.py --split validation
 ```
 
-Interpretation rule: a category with QA instances but no answer spans is labelled `absent` (binary) or `no_value_annotated` (text/value) by the preparation script. This is an annotation-derived label, not independently verified legal truth. Review the sampled context before treating it as ground truth. If CUAD marks a QA as impossible, record that as dataset annotation metadata; do not assume it proves that the clause is absent from the entire contract without checking the contract-level annotation design.
+The audit is a spot-check, not proof that all annotations are correct. A displayed context excerpt may be truncated; verifying absence requires review of the complete contract.
