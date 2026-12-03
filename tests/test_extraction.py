@@ -49,7 +49,7 @@ def test_found_evidence_offsets_are_mapped_to_original_context():
                 "value": "New York",
                 "evidence_quote": "governing law is New York",
                 "evidence_start_char": 4,
-                "evidence_end_char": 30,
+                "evidence_end_char": 29,
             }
         },
     )
@@ -128,7 +128,7 @@ def test_conflicting_text_values_require_human_review():
                 "value": "California",
                 "evidence_quote": "Governing law: California",
                 "evidence_start_char": 0,
-                "evidence_end_char": 26,
+                "evidence_end_char": 25,
             }
         },
     )
