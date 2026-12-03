@@ -16,9 +16,9 @@ Use CUAD v1 to measure extraction behavior on its annotated contract-review task
 
 Run:
 
-```bash
-python scripts/inspect_cuad.py /path/to/master_clauses.csv
-python scripts/inspect_cuad.py /path/to/CUAD_v1.json
+```powershell
+python scripts/inspect_cuad.py datasets/raw/master_clauses.csv
+python scripts/inspect_cuad.py datasets/raw/CUAD_v1.json
 ```
 
 Record aggregate results only. For each category, review:
@@ -56,13 +56,23 @@ Expected output counts:
 
 The script writes `train.json`, `validation.json`, `test.json`, and `manifest.json` under `datasets/processed/splits/`. The manifest records the seed and contract-title membership. The entire `datasets/` directory is gitignored; do not commit generated dataset files or contract titles.
 
-To reproduce with another seed:
+## Contract-level benchmark preparation
+
+After generating the splits, run:
 
 ```powershell
-python scripts/create_cuad_splits.py --seed 42
+python scripts/prepare_cuad_benchmark.py
 ```
 
-Do not change the seed after model evaluation begins unless a new benchmark version is explicitly created.
+The script creates one record per contract and selected category (eight records per contract) in:
+- `datasets/processed/benchmark/train.jsonl`
+- `datasets/processed/benchmark/validation.jsonl`
+- `datasets/processed/benchmark/test.jsonl`
+- `datasets/processed/benchmark/summary.json`
+
+Each answer span retains its text, paragraph context, paragraph index, and source offset. Binary categories are labelled `present` or `absent` only when QA annotations exist. Text/value categories with no extracted answer are marked `no_value_annotated`, not treated as a negative clause label. Missing QA coverage is marked `unannotated`.
+
+The script also checks duplicate contract titles, answer-offset validity, record counts, and contract overlap. Review its diagnostics before using these records as evaluation ground truth. The script does not resolve annotation errors or establish legal correctness.
 
 ## Split policy
 
