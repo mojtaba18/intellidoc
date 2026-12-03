@@ -112,3 +112,19 @@ The eight-category MVP shortlist remains provisional until the audit is complete
 2. sufficient annotation coverage and usable evidence in CUAD.
 
 A high dataset frequency is not proof of SME demand. A commercially important but sparse category may need a separate manually curated evaluation set rather than being dropped automatically.
+
+## Manual annotation spot-check
+
+Before training a baseline, inspect representative answered and no-answer examples from the training split:
+
+```powershell
+python scripts/audit_cuad_annotations.py
+```
+
+The script samples two contracts per category/label (seed 42) and writes local excerpts to `datasets/processed/benchmark/annotation_audit.txt`. It reports the number of category QA instances per contract, whether `is_impossible` is set, answer text, and nearby paragraph context. It defaults to the training split so the official test set is not used for exploratory inspection. To inspect validation examples separately:
+
+```powershell
+python scripts/audit_cuad_annotations.py --split validation
+```
+
+Interpretation rule: a category with QA instances but no answer spans is labelled `absent` (binary) or `no_value_annotated` (text/value) by the preparation script. This is an annotation-derived label, not independently verified legal truth. Review the sampled context before treating it as ground truth. If CUAD marks a QA as impossible, record that as dataset annotation metadata; do not assume it proves that the clause is absent from the entire contract without checking the contract-level annotation design.
