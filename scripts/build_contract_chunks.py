@@ -5,14 +5,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from statistics import median
-import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from intellidoc.chunking import chunk_text
+from intellidoc.chunking import chunk_text  # noqa: E402
 
 
 def load_articles(path: Path) -> list[dict[str, Any]]:
