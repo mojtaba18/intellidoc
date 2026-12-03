@@ -98,12 +98,11 @@ def validate_chunk_prediction(
                 "chunk_id": chunk["chunk_id"],
             }
 
-        elif status == "not_found":
-            if any(
-                finding.get(key) is not None
-                for key in ("value", "evidence_quote", "evidence_start_char", "evidence_end_char")
-            ):
-                raise ValueError(f"{category} not_found result must not contain a value or evidence")
+        elif status == "not_found" and any(
+            finding.get(key) is not None
+            for key in ("value", "evidence_quote", "evidence_start_char", "evidence_end_char")
+        ):
+            raise ValueError(f"{category} not_found result must not contain a value or evidence")
 
         by_category[category] = item
 
@@ -147,7 +146,7 @@ def aggregate_contract_predictions(
             validated[chunk_id] = validate_chunk_prediction(chunk, prediction)
 
     results: dict[str, Any] = {}
-    for category, category_type in CATEGORY_TYPES.items():
+    for category in CATEGORY_TYPES:
         observed = [
             validated[chunk_id][category]
             for chunk_id in chunk_by_id
@@ -175,10 +174,7 @@ def aggregate_contract_predictions(
             normalized = str(value).strip().casefold()
             distinct_values.setdefault(normalized, value)
 
-        if missing_prediction or "uncertain" in statuses:
-            status = "uncertain"
-            value = None
-        elif len(distinct_values) > 1:
+        if missing_prediction or "uncertain" in statuses or len(distinct_values) > 1:
             status = "uncertain"
             value = None
         elif found_items:
