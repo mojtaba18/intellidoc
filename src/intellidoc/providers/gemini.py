@@ -86,6 +86,7 @@ class GeminiPredictor:
                 "mime_type": "application/json",
                 "schema": _RESPONSE_SCHEMA,
             },
+            store=False,
         )
         output_text = getattr(interaction, "output_text", None)
         if not isinstance(output_text, str) or not output_text.strip():
@@ -129,7 +130,8 @@ class GeminiPredictor:
                     )
                 )
                 start = text.find(quote) if quote else -1
-                if invalid_value or start < 0:
+                duplicate_start = text.find(quote, start + 1) if start >= 0 else -1
+                if invalid_value or start < 0 or duplicate_start >= 0:
                     finding.update(status="uncertain", value=None)
                 else:
                     normalized_value = (
