@@ -32,7 +32,7 @@ def test_overlap_is_present_between_chunks():
     source = "x" * 1_000
     chunks = chunk_text(source, max_chars=300, overlap_chars=60)
 
-    for previous, current in zip(chunks, chunks[1:]):
+    for previous, current in pairwise(chunks):
         assert previous.end_char - current.start_char == 60
 
 
