@@ -46,7 +46,7 @@ def inspect_csv(path: Path) -> None:
         rows = list(reader)
         fieldnames = reader.fieldnames
 
-    answer_columns = [name for name in fieldnames if name.endswith("-Answer")]
+    answer_columns = [name for name in fieldnames if name.casefold().endswith(("-answer", "- answer"))]
     if not answer_columns:
         raise ValueError("No '*-Answer' columns found; expected the CUAD master clauses CSV.")
 
@@ -56,12 +56,12 @@ def inspect_csv(path: Path) -> None:
     print(f"Answer categories in this file: {len(answer_columns)}")
     print()
     print(
-        "Category | Answer type | Answered contracts | Positive contracts | "
-        "Negative contracts | Other labels | Clause-context spans"
+        "Category | Answer type | Answered contracts | Positive/present contracts | "
+        "Negative contracts | Other labels | Clause-context items"
     )
 
     for answer_col in answer_columns:
-        category = answer_col.removesuffix("-Answer").strip()
+        category = answer_col.rsplit("-", 1)[0].strip()
         context_col = next(
             (name for name in fieldnames if name.strip().casefold() == category.casefold()),
             None,
