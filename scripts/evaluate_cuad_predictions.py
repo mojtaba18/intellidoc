@@ -71,7 +71,7 @@ def evaluate(
         category = record.get("category")
         answer_type = record.get("answer_type")
         if not isinstance(contract_id, str) or not isinstance(category, str):
-            raise ValueError("Benchmark records require contract_id and category")
+            raise TypeError("Benchmark records require contract_id and category")
         if answer_type not in POSITIVE_LABELS:
             raise ValueError(f"Unsupported answer_type: {answer_type!r}")
         key = (contract_id, category)
