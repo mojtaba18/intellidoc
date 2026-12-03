@@ -30,6 +30,40 @@ Record aggregate results only. For each category, review:
 
 The CSV's paired `Category` and `Category-Answer` columns are the normalized master view. The JSON view is paragraph-oriented and can contain multiple QA instances for the same contract/category. Do not treat QA-instance counts as contract prevalence.
 
+## Verified official split
+
+Local audit of the downloaded `cuad_data.zip` confirmed:
+- `train_separate_questions.json`: 408 unique contracts;
+- `test.json`: 102 unique contracts;
+- zero duplicate titles in either file;
+- zero contract overlap between Train and Test;
+- all 510 titles are present in the main `CUAD_v1.json`.
+
+This is a contract-level 80/20 split. Preserve the official 102-contract test set.
+
+## Reproducible local split generation
+
+The official 408-contract training partition is split again, by contract, into training and validation sets. The default is seed 42 and 10% validation (41 contracts):
+
+```powershell
+python scripts/create_cuad_splits.py
+```
+
+Expected output counts:
+- Train: 367
+- Validation: 41
+- Test (official): 102
+
+The script writes `train.json`, `validation.json`, `test.json`, and `manifest.json` under `datasets/processed/splits/`. The manifest records the seed and contract-title membership. The entire `datasets/` directory is gitignored; do not commit generated dataset files or contract titles.
+
+To reproduce with another seed:
+
+```powershell
+python scripts/create_cuad_splits.py --seed 42
+```
+
+Do not change the seed after model evaluation begins unless a new benchmark version is explicitly created.
+
 ## Split policy
 
 - Split by contract, never by paragraph, page, or clause.
