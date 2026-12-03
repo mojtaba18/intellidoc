@@ -17,7 +17,7 @@ It is not a legal-advice system and does not replace qualified legal review.
 
 ## Current status
 
-**Phase:** Dataset preparation complete; baseline-engine design in progress.
+**Phase:** Dataset preparation and provider-independent extraction engine complete; Gemini adapter implemented; live model validation pending.
 
 **MVP:** Commercial contract first-pass review.
 
@@ -41,8 +41,8 @@ The local benchmark currently contains 4,080 contract/category records across 36
 - `docs/decisions/` — architecture decision records
 - `docs/dataset/` — dataset provenance and inventory
 - `docs/evaluation/` — benchmark protocol and evaluation rules
-- `scripts/` — reproducible dataset and benchmark utilities
-- `src/` — application source (baseline engine to be added)
+- `scripts/` — reproducible dataset, benchmark, and bounded inference utilities
+- `src/` — provider-independent extraction engine and optional model adapters
 - `tests/` — automated tests
 
 ## Local dataset workflow
@@ -72,3 +72,24 @@ CUAD is curated by The Atticus Project. See the official [CUAD repository](https
 ## License
 
 The IntelliDoc source-code license has not yet been selected. Do not assume the CUAD dataset license applies to this repository's code.
+
+## Gemini baseline
+
+The optional Gemini provider uses the Interactions API and structured JSON
+output. It validates each model finding against an exact quote from the input
+chunk and abstains when the quote cannot be matched.
+
+Install and configure it in PowerShell:
+
+```powershell
+python -m pip install -e ".[gemini]"
+$env:GEMINI_API_KEY = "YOUR_API_KEY"
+```
+
+The first live run is deliberately limited to one validation contract:
+
+```powershell
+python scripts/run_gemini_extraction.py --chunks datasets/processed/chunks/validation_chunks.jsonl --out datasets/processed/predictions/gemini_validation_sample.jsonl
+```
+
+See [Gemini provider setup and safety](docs/architecture/gemini-provider.md).
