@@ -54,6 +54,7 @@ def test_gemini_predictor_maps_exact_quote_to_chunk_offsets():
     assert finding["evidence_start_char"] == start
     assert finding["evidence_end_char"] == start + len(finding["evidence_quote"])
     assert client.interactions.calls[0]["response_format"]["mime_type"] == "application/json"
+    assert client.interactions.calls[0]["store"] is False
 
 
 def test_gemini_predictor_abstains_when_quote_is_not_exact():
@@ -72,3 +73,15 @@ def test_gemini_predictor_rejects_missing_category():
         GeminiPredictor(client=FakeClient(json.dumps({"findings": []})))(
             {"contract_id": "c1", "chunk_id": "k1", "text": "Text"}
         )
+
+
+
+def test_gemini_predictor_abstains_when_quote_is_ambiguous():
+    quote = "The laws of New York govern this Agreement."
+    text = f"{quote} {quote}"
+    result = GeminiPredictor(client=FakeClient(make_response(quote=quote)))(
+        {"contract_id": "c1", "chunk_id": "k1", "text": text}
+    )
+    finding = next(item for item in result["findings"] if item["category"] == "governing_law")
+    assert finding["status"] == "uncertain"
+    assert finding["value"] is None
