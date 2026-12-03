@@ -95,7 +95,9 @@ def build_records(articles: list[dict[str, Any]], split_name: str) -> tuple[list
             spans = annotations[category]
             qa_count = diagnostics[f"{category}:qa_instances"]
             if answer_type == "binary":
-                label = "present" if spans else ("absent" if qa_count else "unannotated")
+                # CUAD no-answer annotations are not independently verified
+                # proof that the clause is absent from the complete contract.
+                label = "present" if spans else ("no_answer_annotated" if qa_count else "unannotated")
             else:
                 label = "value_found" if spans else ("no_value_annotated" if qa_count else "unannotated")
 
@@ -130,6 +132,13 @@ def main() -> None:
         "categories": CATEGORIES,
         "record_granularity": "one record per contract and selected category",
         "evidence": "answer text, paragraph context, paragraph index, and source offset",
+        "label_semantics": {
+            "present": "one or more answer spans are annotated in CUAD",
+            "no_answer_annotated": "QA exists but has no answer span; not proof of clause absence",
+            "value_found": "one or more value answer spans are annotated in CUAD",
+            "no_value_annotated": "QA exists but has no value answer span; not proof that the value is absent",
+            "unannotated": "no matching QA instance was found",
+        },
         "splits": {},
     }
     global_titles: dict[str, set[str]] = {}
