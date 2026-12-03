@@ -15,7 +15,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-
 EMPTY_VALUES = {"", "[]", "none", "nan", "null"}
 YES_VALUES = {"yes", "true"}
 NO_VALUES = {"no", "false"}
