@@ -77,6 +77,40 @@ For every category, calculate:
 
 Do not infer prevalence from the number of paragraph-level QA records. A category with few positive contracts may still be commercially important, but it may not support a reliable CUAD benchmark. Conversely, high CUAD prevalence does not prove SME demand.
 
+
+## Local CSV discovery results (2026-12-03)
+
+The downloaded `master_clauses.csv` was inspected locally with `scripts/inspect_cuad.py`.
+
+- Contracts: 510
+- Columns: 83
+- Answer columns detected: 41
+- The renewal-notice answer column is named `Notice Period To Terminate Renewal- Answer` (note the space after the hyphen). The inventory label `Notice to Terminate Renewal` is a normalized product-facing name.
+- The counts below are dataset annotation counts, not measured SME market prevalence or model performance.
+- For Yes/No categories, positive/negative counts are the number of contracts labelled Yes/No.
+- For Text/value categories, the populated count means an answer value was present; it must not be interpreted as a positive clause classification.
+- Clause-context items are counts parsed from the corresponding context-list columns. They are not guaranteed to be unique clauses or independent evaluation examples.
+
+### Working shortlist: observed annotation coverage
+
+| Product-facing category | CUAD CSV category | Answered/populated contracts | Positive Yes contracts | Negative No contracts | Clause-context items |
+|---|---|---:|---:|---:|---:|
+| Governing Law | Governing Law | 433 | N/A (text/value) | N/A | 457 |
+| Anti-Assignment | Anti-Assignment | 510 | 374 | 136 | 612 |
+| Cap on Liability | Cap On Liability | 510 | 275 | 235 | 632 |
+| Audit Rights | Audit Rights | 510 | 214 | 296 | 613 |
+| Termination for Convenience | Termination For Convenience | 510 | 183 | 327 | 223 |
+| Insurance | Insurance | 510 | 167 | 343 | 531 |
+| Renewal Term | Renewal Term | 163 | N/A (text/value) | N/A | 199 |
+| Notice to Terminate Renewal | Notice Period To Terminate Renewal | 100 | N/A (text/value) | N/A | 117 |
+| Uncapped Liability (paired interpretation) | Uncapped Liability | 510 | 111 | 399 | 151 |
+
+### Current decision
+
+Retain the eight categories in the shortlist above for the first benchmark iteration. Interpret `Cap On Liability` together with `Uncapped Liability`; do not present either field in isolation. Keep contract metadata (parties, dates, document name) in a separate intake layer rather than consuming the eight clause-review slots.
+
+This is a benchmark shortlist, not a claim that CUAD represents SME contract demand. Before locking the MVP taxonomy, validate the shortlist against representative SME workflows and check annotation quality and contract-level train/test coverage. CUAD does not cover several potentially important SME review topics (for example payment terms, scope/deliverables, confidentiality, and data-protection obligations); those require a separate source/benchmark if included in the product.
+
 ## Source caveats
 
 CUAD contracts were selected from SEC EDGAR and span 25 contract-type groups. The dataset authors explicitly state that the categories/contracts are not comprehensive or representative. The corpus was designed around lawyer review in corporate transactions, not around a representative sample of small-business purchasing workflows.
