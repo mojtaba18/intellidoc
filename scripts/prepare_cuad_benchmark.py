@@ -32,7 +32,7 @@ def load_articles(path: Path) -> list[dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     articles = payload.get("data")
     if not isinstance(articles, list):
-        raise ValueError(f"{path}: expected top-level data list")
+        raise TypeError(f"{path}: expected top-level data list")
     return articles
 
 
