@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from collections import Counter
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -22,7 +21,7 @@ def load_articles(path: Path) -> list[dict[str, Any]]:
 
 
 def stable_chunk_id(contract_id: str, context_index: int, start: int, end: int) -> str:
-    raw = f"{contract_id}\\0{context_index}\\0{start}\\0{end}".encode("utf-8")
+    raw = f"{contract_id}|{context_index}|{start}|{end}".encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:20]
 
 
@@ -76,7 +75,7 @@ def build_split(
                         "estimated_tokens_char_div_4": round(len(chunk.text) / 4),
                         "text": chunk.text,
                     }
-                    handle.write(json.dumps(record, ensure_ascii=False) + "\\n")
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
                     contract_chunk_count += 1
                     total_chunks += 1
 
@@ -104,7 +103,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--splits-dir", type=Path, default=Path("datasets/processed/splits"))
     parser.add_argument(
-        "--splits", nargs="+", choices=("train", "validation"),
+        "--splits",
+        nargs="+",
+        choices=("train", "validation"),
         default=("train", "validation"),
         help="Test is intentionally excluded from exploratory baseline preparation.",
     )
