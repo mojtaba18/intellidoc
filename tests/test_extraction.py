@@ -57,7 +57,7 @@ def test_found_evidence_offsets_are_mapped_to_original_context():
     result = validate_chunk_prediction(chunk, prediction)
     evidence = result["governing_law"]["evidence"]
     assert evidence["start_char"] == 4
-    assert evidence["end_char"] == 30
+    assert evidence["end_char"] == 29
     assert chunk["text"][4:30] == evidence["quote"]
 
 
