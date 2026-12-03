@@ -54,9 +54,10 @@ After the CUAD files have been downloaded and the splits prepared, run:
 ```powershell
 python scripts/prepare_cuad_benchmark.py
 python scripts/profile_cuad_contracts.py
+python scripts/build_contract_chunks.py
 ```
 
-The profiling script uses only paragraph context text. It excludes QA questions and answer annotations, and defaults to train and validation so the official test set is not used for exploratory analysis.
+The profiling script uses only paragraph context text. It excludes QA questions and answer annotations, and defaults to train and validation so the official test set is not used for exploratory analysis. The chunk builder creates overlapping 12,000-character chunks with 1,200-character overlap, preserves original context offsets, and writes annotation-free JSONL files under the ignored local `datasets/processed/chunks/` directory.
 
 ## Evaluation policy
 
