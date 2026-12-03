@@ -7,8 +7,8 @@ must stay outside Git; this script emits aggregate counts only.
 """
 from __future__ import annotations
 
-import ast
 import argparse
+import ast
 import csv
 import json
 from collections import Counter
