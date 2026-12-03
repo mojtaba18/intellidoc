@@ -23,7 +23,23 @@ deterministic offline integration path before connecting Gemini or another
 provider. The replay file must contain one object per chunk with the same
 chunk_id and contract_id and the complete category findings schema.
 
-## Commands
+## Offline synthetic smoke test
+
+Generate a tiny synthetic contract with two chunks and matching structured
+predictions, then run the normal JSONL replay CLI:
+
+```powershell
+python scripts/create_synthetic_demo.py
+python scripts/run_extraction_pipeline.py --chunks datasets/processed/demo/synthetic_chunks.jsonl --predictions datasets/processed/demo/synthetic_predictions.jsonl --out datasets/processed/demo/synthetic_results.jsonl
+```
+
+The generated files contain invented sample text only. They are not CUAD
+records and are not suitable for model-quality evaluation. The smoke test
+checks that the CLI reads both JSONL inputs, validates exact evidence offsets,
+aggregates one result per contract, and writes the expected contract-level
+output. The same flow is covered by an automated pytest integration test.
+
+## CUAD replay command
 
 ```powershell
 python scripts/run_extraction_pipeline.py --chunks datasets/processed/chunks/train_chunks.jsonl --predictions datasets/processed/predictions/train_predictions.jsonl --out datasets/processed/results/train_results.jsonl
