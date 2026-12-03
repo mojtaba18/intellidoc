@@ -12,19 +12,19 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from intellidoc.chunking import chunk_text  # noqa: E402
+from intellidoc.chunking import chunk_text
 
 
 def load_articles(path: Path) -> list[dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     articles = payload.get("data")
     if not isinstance(articles, list):
-        raise ValueError(f"{path}: expected top-level data list")
+        raise TypeError(f"{path}: expected top-level data list")
     return articles
 
 
 def stable_chunk_id(contract_id: str, context_index: int, start: int, end: int) -> str:
-    raw = f"{contract_id}|{context_index}|{start}|{end}".encode("utf-8")
+    raw = f"{contract_id}|{context_index}|{start}|{end}".encode()
     return hashlib.sha256(raw).hexdigest()[:20]
 
 
