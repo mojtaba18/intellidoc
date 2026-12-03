@@ -17,38 +17,52 @@ It is not a legal-advice system and does not replace qualified legal review.
 
 ## Current status
 
-**Phase:** Project setup and dataset discovery  
-**MVP:** Commercial contract first-pass review  
-**Benchmark candidate:** Contract Understanding Atticus Dataset (CUAD v1)  
-**Initial extraction categories:** Not selected yet; selection follows dataset and SME-workflow analysis.
+**Phase:** Dataset preparation complete; baseline-engine design in progress.
+
+**MVP:** Commercial contract first-pass review.
+
+**Benchmark:** CUAD v1, used as an annotated technical benchmark rather than proof of legal truth or SME-market representativeness.
+
+**Initial extraction categories:**
+1. Governing Law
+2. Termination For Convenience
+3. Anti-Assignment
+4. Cap On Liability
+5. Audit Rights
+6. Insurance
+7. Renewal Term
+8. Notice Period To Terminate Renewal
+
+The local benchmark currently contains 4,080 contract/category records across 367 train, 41 validation, and 102 official test contracts. The test split must remain untouched during prompt and model development.
 
 ## Repository map
 
 - `docs/product/` — product scope and target workflow
-- `docs/decisions/` — architecture decision records (ADRs)
-- `docs/dataset/` — dataset provenance, inventory, and benchmark protocol
-- `scripts/` — reproducible project utilities
-- `src/` — application source (to be added after baseline requirements)
+- `docs/decisions/` — architecture decision records
+- `docs/dataset/` — dataset provenance and inventory
+- `docs/evaluation/` — benchmark protocol and evaluation rules
+- `scripts/` — reproducible dataset and benchmark utilities
+- `src/` — application source (baseline engine to be added)
 - `tests/` — automated tests
 
-## Quick start
+## Local dataset workflow
 
-Python 3.11 or newer is recommended.
+The CUAD archive, contract text, split files, and generated benchmark files are local-only and must not be committed.
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
-pip install -e ".[dev]"
+After the CUAD files have been downloaded and the splits prepared, run:
+
+```powershell
+python scripts/prepare_cuad_benchmark.py
+python scripts/profile_cuad_contracts.py
 ```
 
-Dataset inspection commands and download instructions will be documented in `docs/dataset/` after source-file layout is verified. Do not commit the CUAD archive or contract files to this repository.
+The profiling script uses only paragraph context text. It excludes QA questions and answer annotations, and defaults to train and validation so the official test set is not used for exploratory analysis.
 
 ## Evaluation policy
 
-No performance claim is valid until it is produced by a reproducible run on a documented split. CUAD is a research benchmark, not proof that the product generalizes to every SME contract or jurisdiction.
+No performance claim is valid until it is produced by a reproducible run on a documented split. CUAD-only evaluation measures agreement with CUAD annotations; it does not prove verified legal presence or absence, nor generalization to every SME contract or jurisdiction.
+
+For binary categories, a CUAD no-answer annotation is not a verified negative. A separate human-reviewed gold set is required to measure true clause presence/absence.
 
 ## Data attribution
 
